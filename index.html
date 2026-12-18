@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rodrigo Barros Alves · Backend Tech Lead, Payments</title>
+<meta name="description" content="Backend tech lead in payments: Pix, Banking-as-a-Service and receivables anticipation for payment institutions regulated by Brazil's Central Bank. Python, AWS, event-driven systems.">
+<meta property="og:title" content="Rodrigo Barros Alves · Backend Tech Lead, Payments">
+<meta property="og:description" content="I build backend systems that move money, exactly once. Pix, BaaS and receivables anticipation in Python.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search).get('lang');
+    var saved = null;
+    try { saved = localStorage.getItem('lang'); } catch (e) {}
+    var nav = (navigator.language || 'en').toLowerCase().indexOf('pt') === 0 ? 'pt' : 'en';
+    var lang = (q === 'pt' || q === 'en') ? q : (saved || nav);
+    document.documentElement.setAttribute('data-lang', lang);
+    document.documentElement.setAttribute('lang', lang === 'pt' ? 'pt-BR' : 'en');
+  })();
+</script>
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --surface: #fffdf8;
+    --ink: #15171c;
+    --muted: #5b6070;
+    --line: #e2ded4;
+    --accent: #0b7a5c;
+    --accent-ink: #ffffff;
+    --accent-soft: #e2f0e9;
+    --pending: #9a6b00;
+    --pending-soft: #f7ecd2;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+    --radius: 14px;
+    --max: 1040px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1214;
+      --surface: #161a1d;
+      --ink: #ebe8e1;
+      --muted: #9ba2ad;
+      --line: #2a3034;
+      --accent: #4cc49a;
+      --accent-ink: #0b1411;
+      --accent-soft: #15302a;
+      --pending: #e0b54a;
+      --pending-soft: #33291a;
+    }
+  }
+  html[data-lang="en"] [data-l="pt"],
+  html[data-lang="pt"] [data-l="en"] { display: none !important; }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--bg); padding: 8px 12px; border-radius: 8px; }
+  .skip:focus { left: 8px; }
+
+  /* Header */
+  header.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; letter-spacing: -0.01em; }
+  .mark { width: 30px; height: 30px; border-radius: 8px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font: 600 14px/1 var(--mono); }
+  nav.links { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+  nav.links a { text-decoration: none; color: var(--muted); }
+  nav.links a:hover { color: var(--ink); }
+  .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+  .lang button { border: 0; background: transparent; color: var(--muted); font: 600 12px/1 var(--mono); padding: 6px 9px; border-radius: 999px; cursor: pointer; }
+  html[data-lang="en"] .lang [data-set="en"], html[data-lang="pt"] .lang [data-set="pt"] { background: var(--ink); color: var(--bg); }
+
+  /* Hero */
+  .hero { padding: 72px 0 56px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; }
+  .eyebrow { font: 600 13px/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); margin: 0 0 18px; }
+  h1 { font: 500 clamp(38px, 5.2vw, 58px)/1.06 var(--serif); letter-spacing: -0.02em; margin: 0 0 22px; }
+  h1 em { font-style: italic; color: var(--accent); }
+  .lede { font-size: 19px; color: var(--ink); margin: 0 0 12px; max-width: 34em; }
+  .lede + .lede { color: var(--muted); font-size: 17px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 22px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid var(--line); background: var(--surface); }
+  .btn:hover { border-color: var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .meta { font: 13px/1.4 var(--mono); color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; }
+
+  /* Ledger card */
+  .ledger { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; font: 13px/1.5 var(--mono); box-shadow: 0 1px 0 var(--line), 0 18px 40px -24px rgba(0,0,0,.25); }
+  .ledger .head { display: flex; justify-content: space-between; color: var(--muted); padding-bottom: 12px; border-bottom: 1px dashed var(--line); margin-bottom: 8px; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--line); align-items: center; }
+  .row:last-child { border-bottom: 0; }
+  .row .k { color: var(--muted); }
+  .row .v { color: var(--ink); }
+  .chip { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .chip.ok { background: var(--accent-soft); color: var(--accent); }
+  .chip.wait { background: var(--pending-soft); color: var(--pending); }
+  .ledger .foot { margin-top: 12px; color: var(--muted); }
+
+  /* Numbers */
+  .numbers { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); }
+  .numbers .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .num { padding: 28px 20px 26px; border-left: 1px solid var(--line); }
+  .num:first-child { border-left: 0; padding-left: 0; }
+  .num b { display: block; font: 500 34px/1 var(--serif); letter-spacing: -0.02em; margin-bottom: 8px; }
+  .num > span { font-size: 14px; color: var(--muted); line-height: 1.45; display: block; }
+
+  /* Sections */
+  section.block { padding: 84px 0 8px; }
+  .label { font: 600 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  h2 { font: 500 clamp(28px, 3.4vw, 38px)/1.15 var(--serif); letter-spacing: -0.015em; margin: 0 0 36px; max-width: 22em; }
+
+  .cases { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .case { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; }
+  .case .idx { font: 600 12px/1 var(--mono); color: var(--accent); margin-bottom: 14px; }
+  .case h3 { font: 600 20px/1.3 var(--sans); letter-spacing: -0.01em; margin: 0 0 8px; }
+  .case .ctx { color: var(--muted); font-size: 15px; margin: 0 0 16px; }
+  .case ul { margin: 0 0 18px; padding-left: 18px; }
+  .case li { margin: 0 0 8px; font-size: 15.5px; }
+  .case li::marker { color: var(--accent); }
+  .tags { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font: 12px/1 var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 9px; }
+
+  .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .principle { border-top: 2px solid var(--ink); padding-top: 18px; }
+  .principle h3 { font: 500 22px/1.25 var(--serif); margin: 0 0 10px; }
+  .principle p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  .timeline { border-top: 1px solid var(--line); }
+  .job { display: grid; grid-template-columns: 200px 1fr; gap: 28px; padding: 26px 0; border-bottom: 1px solid var(--line); }
+  .job .when { font: 13px/1.5 var(--mono); color: var(--muted); padding-top: 3px; }
+  .job h3 { font: 600 18px/1.35 var(--sans); margin: 0 0 4px; }
+  .job .role { color: var(--muted); font-size: 15px; margin: 0 0 10px; }
+  .job p { margin: 0; font-size: 15.5px; max-width: 44em; }
+
+  .stack { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 40px; }
+  .stack dl { margin: 0; }
+  .stack .group { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .stack dt { font: 600 12px/1.6 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .stack dd { margin: 0; font-size: 15.5px; }
+  .edu { margin-top: 28px; color: var(--muted); font-size: 15px; }
+
+  .contact { margin: 96px 0 0; padding: 64px 0; background: var(--ink); color: var(--bg); }
+  .contact h2 { color: var(--bg); margin-bottom: 14px; }
+  .contact p { color: color-mix(in srgb, var(--bg) 72%, var(--ink)); margin: 0 0 28px; max-width: 36em; }
+  .contact .btn { background: transparent; color: var(--bg); border-color: color-mix(in srgb, var(--bg) 35%, var(--ink)); }
+  .contact .btn:hover { border-color: var(--bg); }
+  .contact .btn.primary { background: var(--bg); color: var(--ink); border-color: var(--bg); }
+  .contact .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+  footer { padding: 26px 0 40px; background: var(--ink); color: color-mix(in srgb, var(--bg) 55%, var(--ink)); font: 13px/1.5 var(--mono); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid color-mix(in srgb, var(--bg) 15%, var(--ink)); padding-top: 22px; }
+
+  @media (max-width: 900px) {
+    .hero .wrap { grid-template-columns: 1fr; gap: 36px; }
+    .numbers .wrap { grid-template-columns: 1fr 1fr; }
+    .num:nth-child(3) { border-left: 0; padding-left: 0; }
+    .num:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .cases, .stack { grid-template-columns: 1fr; }
+    .principles { grid-template-columns: 1fr; gap: 24px; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    nav.links a:not(.keep) { display: none; }
+    .hero { padding: 48px 0 40px; }
+    .job { grid-template-columns: 1fr; gap: 6px; }
+    .stack .group { grid-template-columns: 1fr; gap: 4px; }
+    .case { padding: 22px; }
+    section.block { padding-top: 64px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    header.top, .lang, .cta, .contact .cta { display: none; }
+    .contact, footer { background: none; color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="pt">Pular para o conteúdo</span></a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Rodrigo Barros Alves">
+      <span class="mark" aria-hidden="true">rb</span>
+      <span>Rodrigo Barros Alves</span>
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="#work"><span data-l="en">Work</span><span data-l="pt">Trabalho</span></a>
+      <a href="#experience"><span data-l="en">Experience</span><span data-l="pt">Experiência</span></a>
+      <a href="#stack">Stack</a>
+      <a href="#contact"><span data-l="en">Contact</span><span data-l="pt">Contato</span></a>
+      <span class="lang" role="group" aria-label="Language">
+        <button type="button" data-set="en" aria-label="English">EN</button>
+        <button type="button" data-set="pt" aria-label="Português">PT</button>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow"><span data-l="en">Backend Tech Lead · Payments &amp; Pix</span><span data-l="pt">Tech Lead Backend · Pagamentos e Pix</span></p>
+        <h1>
+          <span data-l="en">I build backend systems that move money, <em>exactly once.</em></span>
+          <span data-l="pt">Construo o backend que move dinheiro, <em>uma vez só.</em></span>
+        </h1>
+        <p class="lede" data-l="en">Backend tech lead with almost five years of Python. I'm the technical owner of parts of a receivables anticipation product and a hands-on author of Pix features on a Pix and Banking-as-a-Service platform for payment institutions regulated by Brazil's Central Bank.</p>
+        <p class="lede" data-l="pt">Tech lead backend com quase cinco anos de Python. Sou dono técnico de partes de um produto de antecipação de recebíveis e autor no Pix numa plataforma de Pix e Banking-as-a-Service para instituições de pagamento reguladas pelo Banco Central.</p>
+        <p class="lede" data-l="en">I take business and regulatory requests to production in days, with idempotency, consistency and reconciliation built into the design.</p>
+        <p class="lede" data-l="pt">Levo pedidos de negócio e regulatórios para a produção em dias, com idempotência, consistência e reconciliação desde o desenho.</p>
+        <div class="cta">
+          <a class="btn primary js-mail" href="#contact"><span data-l="en">Let's talk</span><span data-l="pt">Vamos conversar</span> →</a>
+          <a class="btn" data-l="en" href="cv/Rodrigo-Barros-Alves-CV-EN.pdf" download>Résumé (PDF) ↓</a>
+          <a class="btn" data-l="pt" href="cv/Rodrigo-Barros-Alves-CV-PT.pdf" download>Currículo (PDF) ↓</a>
+          <a class="btn" href="https://www.linkedin.com/in/rodrigo-barros-techlead" rel="noopener" target="_blank">LinkedIn ↗</a>
+        </div>
+        <div class="meta">
+          <span><span data-l="en">Brazil · Remote</span><span data-l="pt">Brasil · Remoto</span></span>
+          <span>UTC−3</span>
+          <span>EN · PT</span>
+        </div>
+      </div>
+
+      <div class="ledger" aria-hidden="true">
+        <div class="head"><span>pix.batch_payment</span><span>#0063</span></div>
+        <div class="row"><span class="k">idempotency_key</span><span class="v">7f3a…c91 <span class="chip ok">stored</span></span></div>
+        <div class="row"><span class="k">request_hash</span><span class="v">match <span class="chip ok">replay</span></span></div>
+        <div class="row"><span class="k">status</span><span class="v"><span class="chip wait">pending</span> → <span class="chip ok">settled</span></span></div>
+        <div class="row"><span class="k">ledger vs bank</span><span class="v">0.00 <span class="chip ok">reconciled</span></span></div>
+        <div class="foot">// <span data-l="en">same request, same answer, one transfer</span><span data-l="pt">mesmo pedido, mesma resposta, uma transferência</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="numbers">
+    <div class="wrap">
+      <div class="num"><b>~10k</b><span data-l="en">requests per minute at platform peak</span><span data-l="pt">requisições por minuto no pico da plataforma</span></div>
+      <div class="num"><b><span data-l="en">4 days</span><span data-l="pt">4 dias</span></b><span data-l="en">to replace a polling job with event-driven processing</span><span data-l="pt">para trocar uma varredura agendada por processamento orientado a eventos</span></div>
+      <div class="num"><b>63/63</b><span data-l="en">lines of a real Pix batch file, validated</span><span data-l="pt">linhas de um arquivo real de Pix em lote, validadas</span></div>
+      <div class="num"><b><span data-l="en">5 days</span><span data-l="pt">5 dias</span></b><span data-l="en">from request to Pix copy-and-paste in production</span><span data-l="pt">do pedido ao Pix Copia e Cola em produção</span></div>
+    </div>
+  </div>
+
+  <section class="block" id="work">
+    <div class="wrap">
+      <p class="label"><span data-l="en">Selected work</span><span data-l="pt">Trabalhos selecionados</span></p>
+      <h2><span data-l="en">In payments, a bug is money going out the door.</span><span data-l="pt">Em pagamento, bug é dinheiro saindo pela porta.</span></h2>
+
+      <div class="cases">
+        <article class="case">
+          <div class="idx">01</div>
+          <h3><span data-l="en">Receivables anticipation</span><span data-l="pt">Antecipação de recebíveis</span></h3>
+          <p class="ctx" data-l="en">Businesses get paid today for service invoices due later. Costly ways to lose money come with it.</p>
+          <p class="ctx" data-l="pt">Empresas recebem hoje por notas fiscais de serviço que vencem depois. Junto vêm jeitos caros de perder dinheiro.</p>
+          <ul data-l="en">
+            <li>Built the technical foundation (database, data layer and patterns) and shipped the first version to production.</li>
+            <li>Replaced a scheduled polling job with event-driven processing (queue + worker) in 4 days; the first real settlement already ran through the new flow.</li>
+            <li>With the team, closed three loss paths: anticipating an already-paid receivable, anticipating the client's own invoice, and paying the same principal twice.</li>
+          </ul>
+          <ul data-l="pt">
+            <li>Construí a base técnica (banco de dados, camada de dados e padrões) e coloquei a primeira versão em produção.</li>
+            <li>Troquei uma varredura agendada por processamento orientado a eventos (fila + worker) em 4 dias; o primeiro recebimento real já passou pelo fluxo novo.</li>
+            <li>Com o time, fechei três portas de prejuízo: antecipar recebível já pago, antecipar nota do próprio cliente e pagar o mesmo principal duas vezes.</li>
+          </ul>
+          <div class="tags"><span class="tag">Python</span><span class="tag">Event-driven</span><span class="tag">Idempotency</span><span class="tag">Concurrency</span></div>
+        </article>
+
+        <article class="case">
+          <div class="idx">02</div>
+          <h3><span data-l="en">Pix: batch payments, fraud disputes, split</span><span data-l="pt">Pix: lote, contestação por fraude e split</span></h3>
+          <p class="ctx" data-l="en">Pix is Brazil's instant payment system: money settles in seconds, so mistakes do too.</p>
+          <p class="ctx" data-l="pt">O Pix liquida em segundos. O erro também.</p>
+          <ul data-l="en">
+            <li>Built Pix batch payments (spreadsheet and copy-and-paste codes), validated with 63 of 63 lines of a real file. Copy-and-paste shipped 5 days after the request.</li>
+            <li>Wrote the first version of the fraud-dispute flow (MED): alerts, precautionary blocking and analysis, validated with real cases in production.</li>
+            <li>Wrote split-payment fractioning: above the per-transaction limit, the amount is split and only settles when every leg confirms.</li>
+          </ul>
+          <ul data-l="pt">
+            <li>Construí o Pix em lote (planilha e Copia e Cola), validado com 63 de 63 linhas de um arquivo real. O Copia e Cola saiu 5 dias depois do pedido.</li>
+            <li>Escrevi a primeira versão do fluxo de contestação por fraude (MED): alertas, bloqueio cautelar e análise, validada com casos reais em produção.</li>
+            <li>Escrevi o pagamento fracionado do split: acima do limite por transação, o valor é dividido e só liquida quando todas as partes confirmam.</li>
+          </ul>
+          <div class="tags"><span class="tag">Pix</span><span class="tag">MED</span><span class="tag">Settlement</span><span class="tag">FastAPI</span></div>
+        </article>
+
+        <article class="case">
+          <div class="idx">03</div>
+          <h3><span data-l="en">Central Bank controls and multi-tenant BaaS</span><span data-l="pt">Controles do Banco Central e BaaS multi-tenant</span></h3>
+          <p class="ctx" data-l="en">Regulated payment institutions, white-label partners on top, one platform underneath.</p>
+          <p class="ctx" data-l="pt">Instituições de pagamento reguladas, parceiros white-label em cima, uma plataforma embaixo.</p>
+          <ul data-l="en">
+            <li>Built anti-fraud controls required by Brazil's Central Bank, such as DICT monitoring and blocking by company tax ID, in production since Mar 2026.</li>
+            <li>Implemented the first version of multi-tenant isolation for Banking-as-a-Service: each white-label partner sees only its own data.</li>
+          </ul>
+          <ul data-l="pt">
+            <li>Construí controles antifraude exigidos pelo Banco Central, como o monitoramento do DICT e o bloqueio por CNPJ, em produção desde mar/2026.</li>
+            <li>Implementei a primeira versão do isolamento multi-tenant do Banking-as-a-Service: cada parceiro white-label vê só os próprios dados.</li>
+          </ul>
+          <div class="tags"><span class="tag">DICT</span><span class="tag">Multi-tenancy</span><span class="tag">Compliance</span></div>
+        </article>
+
+        <article class="case">
+          <div class="idx">04</div>
+          <h3><span data-l="en">Review of money-moving changes</span><span data-l="pt">Review do que move dinheiro</span></h3>
+          <p class="ctx" data-l="en">As tech lead I review and set the technical direction of every change that moves money.</p>
+          <p class="ctx" data-l="pt">Como tech lead, faço o review e a direção técnica de toda mudança que movimenta dinheiro.</p>
+          <ul data-l="en">
+            <li>Caught before production: a double-charged ledger fee, a cross-customer data leak (IDOR), a real purchase triggered by a test, and a rejected credit contract that was becoming active.</li>
+            <li>Tech lead for the launch of a payroll advance product, with an end-to-end test reconciling ledger and cache before go-live.</li>
+          </ul>
+          <ul data-l="pt">
+            <li>Barrei antes da produção: uma taxa cobrada em dobro no razão, um vazamento de dados entre clientes (IDOR), uma compra real disparada por teste e um contrato de crédito recusado que virava ativo.</li>
+            <li>Tech lead no lançamento de um produto de antecipação salarial, com teste de ponta a ponta reconciliando razão e cache antes da entrada em produção.</li>
+          </ul>
+          <div class="tags"><span class="tag">Code review</span><span class="tag">Reconciliation</span><span class="tag">Security</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="wrap">
+      <p class="label"><span data-l="en">How I work</span><span data-l="pt">Como eu trabalho</span></p>
+      <div class="principles">
+        <div class="principle">
+          <h3><span data-l="en">Exactly once, by design.</span><span data-l="pt">Uma vez só, desde o desenho.</span></h3>
+          <p data-l="en">Idempotency, consistency and reconciliation go into the first design of a money path, not into the post-mortem.</p>
+          <p data-l="pt">Idempotência, consistência e reconciliação entram no primeiro desenho de um fluxo de dinheiro, não no post-mortem.</p>
+        </div>
+        <div class="principle">
+          <h3><span data-l="en">Regulation is a feature.</span><span data-l="pt">Regulatório é funcionalidade.</span></h3>
+          <p data-l="en">Central Bank rules like MED and DICT become production code, shipped in days, not a document on a shelf.</p>
+          <p data-l="pt">Regras do Banco Central, como MED e DICT, viram código em produção em dias, não documento na gaveta.</p>
+        </div>
+        <div class="principle">
+          <h3><span data-l="en">Review is the cheapest fix.</span><span data-l="pt">Review é a correção mais barata.</span></h3>
+          <p data-l="en">The double charge found in review costs minutes. The one found by a customer costs money and trust.</p>
+          <p data-l="pt">A cobrança em dobro achada no review custa minutos. A achada pelo cliente custa dinheiro e confiança.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="experience">
+    <div class="wrap">
+      <p class="label"><span data-l="en">Experience</span><span data-l="pt">Experiência</span></p>
+      <h2><span data-l="en">From SQL reports to the money path.</span><span data-l="pt">Dos relatórios em SQL ao caminho do dinheiro.</span></h2>
+      <div class="timeline">
+        <div class="job">
+          <div class="when"><span data-l="en">Sep 2025 – Present</span><span data-l="pt">set/2025 – atual</span></div>
+          <div>
+            <h3>QAS Tech</h3>
+            <p class="role" data-l="en">Backend Tech Lead (Mar 2026 – Present) · Backend Engineer (Sep 2025 – Feb 2026) · Remote</p>
+            <p class="role" data-l="pt">Tech Lead Backend (mar/2026 – atual) · Engenheiro Backend (set/2025 – fev/2026) · Remoto</p>
+            <p data-l="en">Multi-tenant Pix and Banking-as-a-Service platform for payment institutions regulated by Brazil's Central Bank. Receivables anticipation, Pix, Central Bank controls and review of money-moving changes.</p>
+            <p data-l="pt">Plataforma de Pix e Banking-as-a-Service multi-tenant para instituições de pagamento reguladas pelo Banco Central. Antecipação de recebíveis, Pix, controles do Banco Central e review das mudanças que movimentam dinheiro.</p>
+          </div>
+        </div>
+        <div class="job">
+          <div class="when"><span data-l="en">Mar 2022 – Sep 2025</span><span data-l="pt">mar/2022 – set/2025</span></div>
+          <div>
+            <h3>Noclaf Tech</h3>
+            <p class="role" data-l="en">Backend Engineer · Software consultancy · joined as junior, left as mid-level/senior</p>
+            <p class="role" data-l="pt">Desenvolvedor Backend · Consultoria de software · entrou júnior, saiu pleno/sênior</p>
+            <p data-l="en">REST APIs in Python (Django, DRF, FastAPI) with Pix and e-commerce integrations; AWS workloads with Docker and CI/CD; lead developer of a tax-compliance product integrated with Brazil's tax authority (SEFAZ). Allocated at the client's own request to a Pix and BaaS platform in late 2024, which I joined full time in Sep 2025.</p>
+            <p data-l="pt">APIs REST em Python (Django, DRF, FastAPI) com integrações de Pix e e-commerce; sistemas na AWS com Docker e CI/CD; desenvolvedor principal de um produto fiscal integrado com a SEFAZ. No fim de 2024, fui alocado a pedido do próprio cliente numa plataforma de Pix e BaaS, onde passei a trabalhar em tempo integral em set/2025.</p>
+          </div>
+        </div>
+        <div class="job">
+          <div class="when"><span data-l="en">Jun 2021 – Jan 2022</span><span data-l="pt">jun/2021 – jan/2022</span></div>
+          <div>
+            <h3>Frilog Transportes</h3>
+            <p class="role" data-l="en">Systems Analyst</p>
+            <p class="role" data-l="pt">Analista de Sistemas</p>
+            <p data-l="en">Automated processes and system integrations (EDI, scripts and Selenium) and managed the network.</p>
+            <p data-l="pt">Automatizei processos e integrações entre sistemas (EDI, scripts e Selenium) e administrei a rede.</p>
+          </div>
+        </div>
+        <div class="job">
+          <div class="when"><span data-l="en">Mar 2013 – Nov 2019</span><span data-l="pt">mar/2013 – nov/2019</span></div>
+          <div>
+            <h3>UNIFESO</h3>
+            <p class="role" data-l="en">Systems Assistant</p>
+            <p class="role" data-l="pt">Assistente de Sistemas</p>
+            <p data-l="en">SQL reports and queries in TOTVS RM Saúde, the healthcare module of the TOTVS ERP; system rollouts and user training.</p>
+            <p data-l="pt">Relatórios e consultas em SQL no TOTVS RM Saúde, o módulo de saúde do ERP da TOTVS; implantação de sistemas e treinamento de usuários.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="stack">
+    <div class="wrap">
+      <p class="label">Stack</p>
+      <h2><span data-l="en">What I work with.</span><span data-l="pt">Com o que eu trabalho.</span></h2>
+      <div class="stack">
+        <dl>
+          <div class="group"><dt><span data-l="en">Payments</span><span data-l="pt">Pagamentos</span></dt><dd data-l="en">Pix (MED, DICT, batch payments), multi-tenant Banking-as-a-Service, receivables anticipation, split payments and settlement, Central Bank regulation</dd><dd data-l="pt">Pix (MED, DICT, Pix em lote), Banking-as-a-Service multi-tenant, antecipação de recebíveis, split e liquidação, regulatório do Banco Central</dd></div>
+          <div class="group"><dt><span data-l="en">Engineering</span><span data-l="pt">Engenharia</span></dt><dd data-l="en">Idempotency, consistency and concurrency, reconciliation, event-driven architecture, code review of financial changes</dd><dd data-l="pt">Idempotência, consistência e concorrência, reconciliação, arquitetura orientada a eventos, code review de mudanças financeiras</dd></div>
+          <div class="group"><dt><span data-l="en">Leadership</span><span data-l="pt">Liderança</span></dt><dd data-l="en">Code review, coding standards, turning business and regulatory requests into delivery</dd><dd data-l="pt">Review, padrões de código, tradução de pedido de negócio e regulatório em entrega</dd></div>
+        </dl>
+        <dl>
+          <div class="group"><dt>Backend</dt><dd data-l="en">Python, FastAPI, Django, Django REST Framework, SQLAlchemy, MySQL, PostgreSQL. Also Node.js, GraphQL and MongoDB</dd><dd data-l="pt">Python, FastAPI, Django, Django REST Framework, SQLAlchemy, MySQL, PostgreSQL. Também Node.js, GraphQL e MongoDB</dd></div>
+          <div class="group"><dt>Cloud</dt><dd>AWS (SQS, Lambda, EC2, S3, RDS, EKS, Secrets Manager), Kubernetes, Docker, Pulumi, CI/CD</dd></div>
+          <div class="group"><dt><span data-l="en">Tools</span><span data-l="pt">Ferramentas</span></dt><dd data-l="en">Git, GitHub, Bitbucket, AI agents (Claude Code) in development and review</dd><dd data-l="pt">Git, GitHub, Bitbucket, agentes de IA (Claude Code) no desenvolvimento e no review</dd></div>
+        </dl>
+      </div>
+      <p class="edu" data-l="en">B.Sc. in Computer Science · Centro Universitário Serra dos Órgãos (UNIFESO), Brazil · 2018</p>
+      <p class="edu" data-l="pt">Bacharelado em Ciência da Computação · Centro Universitário Serra dos Órgãos (UNIFESO) · 2018</p>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <p class="label" style="color:inherit;opacity:.6"><span data-l="en">Contact</span><span data-l="pt">Contato</span></p>
+      <h2><span data-l="en">Have a payments problem worth talking about?</span><span data-l="pt">Tem um problema de pagamentos que vale uma conversa?</span></h2>
+      <p data-l="en">Pix, settlement, event-driven backends or technical leadership. Email is the fastest way to reach me.</p>
+      <p data-l="pt">Pix, liquidação, backend orientado a eventos ou liderança técnica. E-mail é o jeito mais rápido de falar comigo.</p>
+      <div class="cta">
+        <a class="btn primary js-mail" href="#contact"><span class="js-mail-text">rodcch [at] gmail.com</span></a>
+        <a class="btn js-wa" href="#contact" rel="noopener" target="_blank">WhatsApp <span class="js-phone-text">+55 21 98328 0031</span></a>
+        <a class="btn" href="https://www.linkedin.com/in/rodrigo-barros-techlead" rel="noopener" target="_blank">LinkedIn ↗</a>
+        <a class="btn" data-l="en" href="cv/Rodrigo-Barros-Alves-CV-EN.pdf" download>Résumé (PDF) ↓</a>
+        <a class="btn" data-l="pt" href="cv/Rodrigo-Barros-Alves-CV-PT.pdf" download>Currículo (PDF) ↓</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span class="js-year">2026</span> Rodrigo Barros Alves</span>
+    <span><span data-l="en">Built by hand, no tracking.</span><span data-l="pt">Feito à mão, sem rastreamento.</span></span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var titles = {
+      en: 'Rodrigo Barros Alves · Backend Tech Lead, Payments',
+      pt: 'Rodrigo Barros Alves · Tech Lead Backend, Pagamentos'
+    };
+    function setLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'pt' ? 'pt-BR' : 'en');
+      document.title = titles[lang];
+      try { localStorage.setItem('lang', lang); } catch (e) {}
+    }
+    document.querySelectorAll('.lang button').forEach(function (b) {
+      b.addEventListener('click', function () { setLang(b.getAttribute('data-set')); });
+    });
+    setLang(document.documentElement.getAttribute('data-lang') || 'en');
+
+    var user = 'rodcch', host = 'gmail.com', addr = user + '@' + host;
+    document.querySelectorAll('.js-mail').forEach(function (a) { a.href = 'mailto:' + addr; });
+    document.querySelectorAll('.js-mail-text').forEach(function (s) { s.textContent = addr; });
+
+    var phone = ['55', '21', '98328', '0031'];
+    document.querySelectorAll('.js-wa').forEach(function (a) { a.href = 'https://wa.me/' + phone.join(''); });
+    document.querySelectorAll('.js-phone-text').forEach(function (s) { s.textContent = '+' + phone[0] + ' ' + phone[1] + ' ' + phone[2] + '-' + phone[3]; });
+    document.querySelectorAll('.js-year').forEach(function (s) { s.textContent = new Date().getFullYear(); });
+  })();
+</script>
+</body>
+</html>
